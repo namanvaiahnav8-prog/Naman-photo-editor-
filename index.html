@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naman Photo Edit</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101322;
+  color: white;
+  text-align: center;
+}
+header {
+  background: #202944;
+  padding: 22px;
+  font-size: 27px;
+  font-weight: bold;
+}
+.container {
+  padding: 20px;
+  max-width: 500px;
+  margin: auto;
+}
+.preview {
+  width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  margin-top: 20px;
+  border-radius: 12px;
+}
+button, .upload {
+  background: #00c896;
+  color: #071b18;
+  border: none;
+  padding: 13px 20px;
+  margin: 10px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+}
+input[type="range"] { width: 100%; }
+label { display: block; margin-top: 20px; }
+</style>
+</head>
+
+<body>
+<header>📸 NAMAN PHOTO EDIT</header>
+
+<div class="container">
+<h2>Welcome to Photo Editor</h2>
+<p>अपनी फोटो अपलोड करके एडिट करें</p>
+
+<input type="file" id="upload" accept="image/*">
+
+<img id="preview" class="preview" style="display:none">
+
+<label>Brightness</label>
+<input type="range" id="bright" min="50" max="200" value="100">
+
+<label>Contrast</label>
+<input type="range" id="contrast" min="50" max="200" value="100">
+
+<br>
+<button onclick="downloadPhoto()">Download Photo</button>
+</div>
+
+<script>
+const upload = document.getElementById("upload");
+const preview = document.getElementById("preview");
+
+upload.addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
+
+function updateFilter() {
+  preview.style.filter =
+    `brightness(${bright.value}%) contrast(${contrast.value}%)`;
+}
+
+bright.addEventListener("input", updateFilter);
+contrast.addEventListener("input", updateFilter);
+
+function downloadPhoto() {
+  if (!preview.src || preview.style.display === "none") {
+    alert("पहले फोटो अपलोड करें");
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = preview.naturalWidth;
+  canvas.height = preview.naturalHeight;
+
+  ctx.filter = `brightness(${bright.value}%) contrast(${contrast.value}%)`;
+  ctx.drawImage(preview, 0, 0, canvas.width, canvas.height);
+
+  const link = document.createElement("a");
+  link.download = "Naman-Photo-Edit.jpg";
+  link.href = canvas.toDataURL("image/jpeg", 0.95);
+  link.click();
+}
+</script>
+</body>
+</html>
